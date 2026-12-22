@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>げんそ記号たんけん</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/klee-one@5/600.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"UD デジタル 教科書体 NP-R","UD Digi Kyokasho NP-R","UD デジタル 教科書体 NK-R","UD Digi Kyokasho NK-R","UDDigiKyokashoN-R","Klee One",sans-serif;font-weight:600;background:#f3f8fc;color:#1d2b3a;line-height:1.5;padding-bottom:80px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid #b9cfe2;background:#fff;border-radius:12px;padding:8px 14px;touch-action:manipulation}
+button.on{background:#1f6fb2;border-color:#1f6fb2;color:#fff}
+header{text-align:center;padding:14px 8px 6px}
+h1{font-size:1.5rem}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px}
+main{max-width:960px;margin:0 auto;padding:8px 4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:12px}
+select,input{border:2px solid #b9cfe2;border-radius:10px;padding:7px;background:#fff}
+.center{text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.card{border-radius:14px;padding:8px;text-align:center;border:2px solid #0002}
+.card .no{font-size:.75rem;text-align:left}
+.card .sym{font-size:2.3rem;line-height:1.1}
+.card .use{font-size:.85rem;margin-top:4px}
+.m{background:#dcecff}.n{background:#ffe9b8}.h{background:#d9f3d0}.u{background:#e8e6ee}
+.legend span{display:inline-block;padding:2px 10px;border-radius:8px;font-size:.85rem}
+.q{font-size:3.6rem;margin:8px 0}
+.q.long{font-size:2rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:0 auto}
+.choices button{font-size:1.4rem;padding:18px 6px}
+button.ok{background:#bdebb0;border-color:#3b9b2f}
+button.ng{background:#ffc9c4;border-color:#d0453a}
+.msg{min-height:3.2em;margin:10px 0;font-size:1.1rem}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:600px;margin:0 auto}
+.memory button{height:80px;font-size:1.8rem;background:#1f6fb2;color:#fff;border-color:#1f6fb2;padding:2px;overflow:hidden}
+.memory button.open{background:#fff;color:#1d2b3a}
+.memory button.done{background:#bdebb0;color:#1d2b3a;border-color:#3b9b2f}
+.memory button.small{font-size:.85rem}
+.scroll{overflow-x:auto;padding-bottom:8px}
+.table{display:grid;grid-template-columns:repeat(18,46px);grid-auto-rows:50px;gap:3px;width:max-content;margin:0 auto}
+.table button{padding:0;border-radius:6px;font-size:1.05rem;line-height:1.1;position:relative}
+.table button small{display:block;font-size:.6rem;font-weight:400}
+.table button:disabled{cursor:default;color:#1d2b3a;opacity:.55}
+.table button.filled{opacity:1}
+.table button.ng{background:#ffc9c4}
+.table .mark{display:flex;align-items:center;justify-content:center;font-size:.65rem}
+.task{position:sticky;top:0;background:#f3f8fc;z-index:2;padding:4px;text-align:center}
+.task b{font-size:2rem}
+.table.fit{grid-template-columns:repeat(18,minmax(0,1fr));grid-auto-rows:34px;gap:1px;width:100%}
+.table.fit button{font-size:.7rem;border-width:1px;border-radius:3px;overflow:hidden}
+.table.fit button small{font-size:.45rem}
+.table.fit .mark{font-size:.4rem}
+.table button.sel{outline:3px solid #d0453a;z-index:1}
+.detail{position:sticky;top:0;z-index:2;text-align:center;border-radius:14px;padding:8px;margin-bottom:8px;background:#fff;min-height:120px}
+.detail b{font-size:2.4rem}
+.detail.m{background:#dcecff}.detail.n{background:#ffe9b8}.detail.h{background:#d9f3d0}.detail.u{background:#e8e6ee}
+</style>
+</head>
+<body>
+<header><h1>🔬 げんそ記号たんけん</h1><p>118この元素を、楽しく覚えよう！</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+"use strict";
+const DATA=`H,水素,🎈,いちばん軽い気体。燃料電池に使う
+He,ヘリウム,🎈,風船や飛行船をうかせる気体
+Li,リチウム,🔋,スマホの充電池に使う
+Be,ベリリウム,🛰️,軽くてかたい。人工衛星の部品
+B,ホウ素,🧪,熱に強いガラスの材料
+C,炭素,✏️,えんぴつのしんやダイヤモンド
+N,窒素,🍃,空気の約78%をしめる気体
+O,酸素,🫁,呼吸やものが燃えるのに必要
+F,フッ素,🦷,歯みがき粉で虫歯をふせぐ
+Ne,ネオン,🌃,赤く光るネオンサイン
+Na,ナトリウム,🧂,食塩にふくまれる
+Mg,マグネシウム,🥗,豆腐のにがりにふくまれる
+Al,アルミニウム,🥫,1円玉やアルミ缶
+Si,ケイ素,💻,コンピュータの半導体
+P,リン,🦴,骨や歯、肥料にふくまれる
+S,硫黄,♨️,温泉地で見られる黄色い物質
+Cl,塩素,🏊,プールや水道水の消毒
+Ar,アルゴン,💡,電球やけい光灯に入れる気体
+K,カリウム,🍌,バナナや野菜に多い
+Ca,カルシウム,🥛,骨や歯をつくる
+Sc,スカンジウム,🚲,自転車などの軽い合金
+Ti,チタン,👓,軽くてさびにくい。めがねのフレーム
+V,バナジウム,🔧,じょうぶな工具の鋼
+Cr,クロム,🚰,ステンレスやめっき
+Mn,マンガン,🔋,かん電池の材料
+Fe,鉄,🍳,フライパンや建物。血液にもある
+Co,コバルト,🎨,青い絵の具やガラス
+Ni,ニッケル,🪙,50円玉や100円玉の合金
+Cu,銅,🔌,10円玉や電線
+Zn,亜鉛,🎺,5円玉の黄銅（銅との合金）
+Ga,ガリウム,💡,青色LEDの材料
+Ge,ゲルマニウム,📻,初期のトランジスタや光ファイバー
+As,ヒ素,⚠️,毒がある。半導体の材料にもなる
+Se,セレン,🖨️,コピー機や赤いガラス
+Br,臭素,📷,写真フィルムの感光剤
+Kr,クリプトン,💡,明るい電球に入れる気体
+Rb,ルビジウム,⏱️,正確な原子時計
+Sr,ストロンチウム,🎆,花火の赤色
+Y,イットリウム,🔦,白色LEDの材料
+Zr,ジルコニウム,🔪,白いセラミック包丁
+Nb,ニオブ,🚄,リニアの超電導磁石
+Mo,モリブデン,⚙️,じょうぶな鋼の材料
+Tc,テクネチウム,🏥,人工的につくられた最初の元素。病院の検査
+Ru,ルテニウム,💾,ハードディスクの材料
+Rh,ロジウム,💍,アクセサリーのめっき
+Pd,パラジウム,🚗,車の排気ガスをきれいにする
+Ag,銀,🥈,銀メダルや食器
+Cd,カドミウム,🔋,ニカド電池。体には有害
+In,インジウム,📱,画面の透明な電極
+Sn,スズ,🥫,はんだや缶詰のめっき
+Sb,アンチモン,🧯,燃えにくくする薬品の材料
+Te,テルル,💿,書きかえできるDVD
+I,ヨウ素,🌿,海そうに多い。うがい薬
+Xe,キセノン,🚘,車の明るいライト
+Cs,セシウム,⏱️,1秒の長さを決める原子時計
+Ba,バリウム,🏥,胃のレントゲン検査で飲む（硫酸バリウム）
+La,ランタン,🔭,カメラのレンズ
+Ce,セリウム,🕶️,ガラスみがきや紫外線カット
+Pr,プラセオジム,🟡,黄色のうわぐすりや磁石
+Nd,ネオジム,🧲,とても強いネオジム磁石
+Pm,プロメチウム,☢️,放射線を出す。原子力電池
+Sm,サマリウム,🧲,熱に強い磁石
+Eu,ユウロピウム,✉️,はがきや紙幣の光るインク
+Gd,ガドリニウム,🏥,MRI検査の造影剤
+Tb,テルビウム,🟢,緑色に光る蛍光体
+Dy,ジスプロシウム,🚗,モーターの磁石を熱に強くする
+Ho,ホルミウム,🏥,医療用レーザー
+Er,エルビウム,🌐,光ファイバーの信号を強める
+Tm,ツリウム,🔦,レーザーや光通信
+Yb,イッテルビウム,✂️,金属を切るレーザー
+Lu,ルテチウム,🏥,がんを調べるPET装置
+Hf,ハフニウム,⚛️,原子炉の制御棒
+Ta,タンタル,📱,スマホの小さな部品
+W,タングステン,💡,白熱電球のフィラメント
+Re,レニウム,✈️,ジェットエンジンの合金
+Os,オスミウム,🖋️,万年筆のペン先の合金
+Ir,イリジウム,🖋️,とてもさびにくい。点火プラグ
+Pt,白金,💍,プラチナの指輪
+Au,金,🥇,金メダルやアクセサリー
+Hg,水銀,🌡️,常温で液体の金属。昔の体温計
+Tl,タリウム,⚠️,強い毒がある。光学ガラス
+Pb,鉛,🎣,つりのおもりや車のバッテリー
+Bi,ビスマス,🌈,虹色の結晶。胃腸薬にも使う
+Po,ポロニウム,☢️,キュリー夫妻が発見した
+At,アスタチン,☢️,とても少ない。がん治療の研究
+Rn,ラドン,♨️,ラドン温泉で知られる気体
+Fr,フランシウム,☢️,すぐにこわれる。研究用
+Ra,ラジウム,☢️,キュリー夫妻が発見した
+Ac,アクチニウム,☢️,がん治療の研究
+Th,トリウム,⚛️,原子力の燃料として研究
+Pa,プロトアクチニウム,⏳,海の底の地層の年代を調べる
+U,ウラン,⚛️,原子力発電の燃料
+Np,ネプツニウム,🪐,海王星（ネプチューン）が名前の由来
+Pu,プルトニウム,⚛️,原子力の燃料や宇宙探査機の電池
+Am,アメリシウム,🚨,煙を感知する装置（海外）
+Cm,キュリウム,🚀,宇宙探査機の分析装置
+Bk,バークリウム,🧫,新しい元素をつくる材料
+Cf,カリホルニウム,🔍,中性子を出し、検査に使う
+Es,アインスタイニウム,👨‍🔬,アインシュタインが名前の由来
+Fm,フェルミウム,👨‍🔬,科学者フェルミが名前の由来
+Md,メンデレビウム,📋,周期表をつくったメンデレーエフが由来
+No,ノーベリウム,🏅,ノーベルが名前の由来
+Lr,ローレンシウム,👨‍🔬,科学者ローレンスが名前の由来
+Rf,ラザホージウム,👨‍🔬,科学者ラザフォードが名前の由来
+Db,ドブニウム,🏙️,ロシアの町ドブナが名前の由来
+Sg,シーボーギウム,👨‍🔬,科学者シーボーグが名前の由来
+Bh,ボーリウム,👨‍🔬,科学者ボーアが名前の由来
+Hs,ハッシウム,🗺️,ドイツのヘッセン州が名前の由来
+Mt,マイトネリウム,👩‍🔬,科学者マイトナーが名前の由来
+Ds,ダームスタチウム,🏙️,ドイツの町ダルムシュタットが由来
+Rg,レントゲニウム,🩻,X線を発見したレントゲンが由来
+Cn,コペルニシウム,🌞,地動説のコペルニクスが由来
+Nh,ニホニウム,🗾,日本の理化学研究所が発見！
+Fl,フレロビウム,🔬,ロシアのフレロフ研究所が由来
+Mc,モスコビウム,🗺️,ロシアのモスクワ州が由来
+Lv,リバモリウム,🔬,アメリカのリバモア研究所が由来
+Ts,テネシン,🗺️,アメリカのテネシー州が由来
+Og,オガネソン,👨‍🔬,科学者オガネシアンが名前の由来`;
+const NONMETAL=[1,2,6,7,8,9,10,15,16,17,18,34,35,36,53,54,86],HALF=[5,14,32,33,51,52];
+const E=DATA.split("\n").map((l,i)=>{const [s,n,i2,u]=l.split(","),z=i+1;
+ return {z,s,n,e:i2,u,c:(z===85||z>=104)?"u":NONMETAL.includes(z)?"n":HALF.includes(z)?"h":"m"}});
+const RANGES=[["1〜20番（まずはここ）",1,20],["21〜54番",21,54],["55〜86番",55,86],["87〜118番",87,118],["全部（118こ）",1,118]];
+let range=0,timer=null,token=0;
+const $=id=>document.getElementById(id),main=$("main");
+const pool=()=>E.filter(x=>x.z>=RANGES[range][1]&&x.z<=RANGES[range][2]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,cls,text){const d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;return d}
+function btn(text,fn,cls){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
+function select(opts,val,fn){const s=el("select");opts.forEach(([v,t])=>{const o=el("option",null,t);o.value=v;s.append(o)});s.value=val;s.onchange=()=>fn(s.value);return s}
+const rangeSel=()=>select(RANGES.map((r,i)=>[i,r[0]]),range,v=>{range=+v;show(page)});
+function later(fn,ms){const t=token;setTimeout(()=>{if(t===token)fn()},ms)}
+const store={get(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.speak(u)}catch(e){}}
+
+/* 図鑑 */
+function zukan(){
+ const bar=el("div","bar"),input=el("input"),list=el("div","cards");
+ input.placeholder="名前や記号でさがす";
+ const leg=el("div","bar legend");[["m","金属"],["n","非金属"],["h","中間の性質"],["u","まだよくわからない"]].forEach(([c,t])=>leg.append(el("span",c,t)));
+ function draw(){
+  const q=input.value.trim().toLowerCase();list.textContent="";
+  (q?E.filter(x=>x.s.toLowerCase()===q||x.n.includes(q)||String(x.z)===q):pool()).forEach(x=>{
+   const c=btn(null,()=>speak(x.n),"card "+x.c);
+   c.append(el("div","no",x.z+"番"),el("div","sym",x.s),el("div",null,x.n),el("div","use",x.e+" "+x.u));list.append(c)});
+  if(!list.children.length)list.append(el("p",null,"見つかりませんでした"));
+ }
+ input.oninput=draw;bar.append(rangeSel(),input);
+ main.append(bar,el("p","center","カードをおすと名前を読み上げます"),leg,list);draw();
+}
+
+/* 4択の共通部分。answered(正解か) のあと次へ */
+let dir="s";
+function question(box,x,answered){
+ box.textContent="";
+ const toName=dir==="s"||(dir==="r"&&Math.random()<.5);
+ const q=el("div",toName?"q":"q long",toName?x.s:x.n),ch=el("div","choices"),msg=el("div","msg");
+ const same=shuffle(pool().filter(y=>y!==x)).slice(0,3);
+ let done=false;
+ shuffle([x,...same]).forEach(y=>{
+  const b=btn(toName?y.n:y.s,()=>{
+   if(done)return;done=true;const ok=y===x;b.classList.add(ok?"ok":"ng");
+   [...ch.children].forEach(c=>{if(c.dataset.a)c.classList.add("ok")});
+   msg.textContent=(ok?"⭕ せいかい！ ":"❌ ざんねん… ")+x.s+"＝"+x.n+" "+x.e;
+   answered(ok,msg);
+  });
+  if(y===x)b.dataset.a=1;ch.append(b)});
+ box.append(q,ch,msg);
+}
+const dirSel=()=>select([["s","記号 → 名前"],["n","名前 → 記号"],["r","まぜて出す"]],dir,v=>{dir=v;show(page)});
+
+/* 4択クイズ */
+function quiz(){
+ const bar=el("div","bar"),box=el("div","center");bar.append(rangeSel(),dirSel());main.append(bar,box);
+ const start=list=>{
+  let i=0,score=0;const miss=[];
+  const next=()=>{
+   if(i>=list.length){
+    box.textContent="";box.append(el("div","q long",list.length+"問中 "+score+"問せいかい！"),el("p",null,score===list.length?"🎉 パーフェクト！":"💪 まちがえた問題にもう一度ちょうせん！"));
+    miss.forEach(x=>box.append(el("p",null,x.s+"＝"+x.n+" "+x.e)));
+    const row=el("div","bar");if(miss.length)row.append(btn("まちがいだけ もう一度",()=>start(shuffle(miss))));
+    row.append(btn("はじめから",()=>show(page),"on"));box.append(row);return}
+   const x=list[i];
+   question(box,x,(ok,msg)=>{if(ok)score++;else miss.push(x);i++;msg.after(btn("つぎへ ▶",next,"on"))});
+   box.prepend(el("p",null,(i+1)+" / "+list.length+"問"));
+  };next();
+ };
+ start(shuffle(pool()).slice(0,10));
+}
+
+/* 神経衰弱 */
+let pairs=6;
+function memory(){
+ const bar=el("div","bar"),info=el("p","msg center"),grid=el("div","memory");
+ bar.append(rangeSel(),select([[6,"6ペア"],[8,"8ペア"],[10,"10ペア"]],pairs,v=>{pairs=+v;show(page)}),btn("新しいゲーム",()=>show(page)));
+ main.append(bar,info,grid);
+ let open=[],turns=0,found=0;info.textContent="記号と名前のペアをさがそう！";
+ shuffle(shuffle(pool()).slice(0,pairs).flatMap(x=>[{x,t:x.s},{x,t:x.n}])).forEach(card=>{
+  const b=btn("？",()=>{
+   if(open.length===2||b.classList.contains("open")||b.classList.contains("done"))return;
+   b.textContent=card.t;b.classList.add("open");if(card.t.length>2)b.classList.add("small");open.push({b,card});
+   if(open.length<2)return;turns++;const [p,q]=open;
+   if(p.card.x===q.card.x){[p.b,q.b].forEach(c=>c.classList.add("done"));open=[];found++;
+    const x=p.card.x;info.textContent=found===pairs?"🎉 クリア！ "+turns+"回でそろいました":"⭕ "+x.s+"＝"+x.n+" "+x.e}
+   else later(()=>{[p.b,q.b].forEach(c=>{c.textContent="？";c.classList.remove("open","small")});open=[]},1100);
+  });grid.append(b)});
+}
+
+/* タイムアタック */
+let secs=60;
+function attack(){
+ const bar=el("div","bar"),head=el("p","center"),box=el("div","center");
+ bar.append(rangeSel(),dirSel(),select([[30,"30秒"],[60,"60秒"],[90,"90秒"]],secs,v=>{secs=+v;show(page)}));
+ main.append(bar,head,box);
+ const key="genso-best-"+range+"-"+dir+"-"+secs;
+ head.textContent="ベスト記録："+store.get(key)+"問";
+ box.append(btn("▶ スタート",()=>{
+  bar.hidden=true;let score=0,last=null;const end=Date.now()+secs*1000;
+  const info=()=>head.textContent="⏱ のこり "+Math.max(0,Math.ceil((end-Date.now())/1000))+"秒　⭕ "+score+"問";
+  const next=()=>{let x;do{x=shuffle(pool())[0]}while(x===last);last=x;
+   question(box,x,ok=>{if(ok)score++;info();later(()=>{if(timer)next()},ok?400:1200)})};
+  info();next();
+  timer=setInterval(()=>{info();if(Date.now()<end)return;
+   clearInterval(timer);timer=null;token++;bar.hidden=false;
+   const best=store.get(key);if(score>best)store.set(key,score);
+   box.textContent="";box.append(el("div","q long","タイムアップ！ "+score+"問せいかい"),el("p",null,score>best?"🎉 新記録！":"ベスト記録："+best+"問"),btn("もう一度",()=>show(page),"on"));
+  },200);
+ },"on"));
+}
+
+/* 周期表うめ */
+let hint=true;
+function pos(z){
+ if(z===1)return [1,1];if(z===2)return [1,18];
+ if(z<=10)return [2,z<=4?z-2:z+8];if(z<=18)return [3,z<=12?z-10:z];
+ if(z<=36)return [4,z-18];if(z<=54)return [5,z-36];
+ if(z<=56)return [6,z-54];if(z<=71)return [9,z-54];if(z<=86)return [6,z-68];
+ if(z<=88)return [7,z-86];if(z<=103)return [10,z-86];return [7,z-100];
+}
+function table(){
+ const bar=el("div","bar"),task=el("div","task"),wrap=el("div","scroll"),grid=el("div","table");
+ bar.append(rangeSel(),btn(hint?"番号ヒント：あり":"番号ヒント：なし",()=>{hint=!hint;show(page)}),btn("はじめから",()=>show(page)));
+ wrap.append(grid);main.append(bar,task,wrap,el("p","center","表は横に動かせます"));
+ const queue=shuffle(pool()),total=queue.length;let miss=0;
+ function ask(msg){
+  task.textContent="";
+  if(!queue.length){task.append(el("b",null,"🎉 完成！"),el("p",null,"まちがい "+miss+"回"));return}
+  const x=queue[0];task.append(el("b",null,x.s),document.createTextNode("（"+x.n+"）はどこ？"),el("p",null,msg||"のこり "+queue.length+" / "+total));
+ }
+ E.forEach(x=>{
+  const [r,c]=pos(x.z),inRange=pool().includes(x);
+  const fill=()=>{b.textContent="";b.append(el("small",null,x.z),document.createTextNode(x.s));b.className="filled "+x.c;b.disabled=true};
+  const b=btn(null,()=>{
+   const t=queue[0];if(!t)return;
+   if(t===x){queue.shift();fill();ask("⭕ "+x.n+" "+x.e+"　のこり "+queue.length)}
+   else{miss++;b.classList.add("ng");later(()=>b.classList.remove("ng"),600);ask("❌ そこではないよ"+(hint?"（"+t.z+"番）":""))}
+  });
+  b.style.gridRow=r;b.style.gridColumn=c;
+  if(!inRange){fill();b.classList.remove("filled")}else if(hint)b.append(el("small",null,x.z));
+  grid.append(b)});
+ [[6,3,"57〜71"],[7,3,"89〜103"],[8,1,""]].forEach(([r,c,t])=>{const m=el("div","mark",t);m.style.gridRow=r;m.style.gridColumn=c;grid.append(m)});
+ ask();
+}
+
+/* 周期表を見る */
+let big=false;
+function view(){
+ const bar=el("div","bar"),info=el("div","detail"),wrap=el("div","scroll"),grid=el("div",big?"table":"table fit");
+ bar.append(btn(big?"🔍 全体を見る":"🔍 大きくする",()=>{big=!big;show(page)}));
+ info.append(el("p",null,"元素を押すと、くわしく見られます"));
+ const leg=el("div","bar legend");[["m","金属"],["n","非金属"],["h","中間の性質"],["u","まだよくわからない"]].forEach(([c,t])=>leg.append(el("span",c,t)));
+ let sel=null;
+ E.forEach(x=>{
+  const [r,c]=pos(x.z),b=btn(null,()=>{
+   if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");
+   info.textContent="";info.className="detail "+x.c;
+   info.append(el("b",null,x.s),el("p",null,x.z+"番　"+x.n),el("p",null,x.e+" "+x.u));speak(x.n)},"filled "+x.c);
+  b.append(el("small",null,x.z),document.createTextNode(x.s));b.style.gridRow=r;b.style.gridColumn=c;grid.append(b)});
+ [[6,3,"57〜71"],[7,3,"89〜103"],[8,1,""]].forEach(([r,c,t])=>{const m=el("div","mark",t);m.style.gridRow=r;m.style.gridColumn=c;grid.append(m)});
+ wrap.append(grid);main.append(bar,info,wrap,leg);
+}
+
+const PAGES=[["📖 図鑑カード",zukan],["🗂 周期表",view],["❓ 4択クイズ",quiz],["🃏 神経衰弱",memory],["⏱ タイムアタック",attack],["🧩 周期表うめ",table]];
+let page=0;
+function show(p){
+ page=p;token++;clearInterval(timer);timer=null;main.textContent="";
+ [...$("nav").children].forEach((b,i)=>b.classList.toggle("on",i===p));PAGES[p][1]();
+}
+PAGES.forEach(([t],i)=>$("nav").append(btn(t,()=>show(i))));
+show(0);
+</script>
+<a href="https://applers000.github.io/all-site/" style="position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;background:#fff;color:#1d2b3a;border:2px solid #d0453a;border-radius:999px;padding:8px 14px;text-decoration:none;box-shadow:0 2px 8px #0003">🍎 にもどる</a>
+</body>
+</html>
