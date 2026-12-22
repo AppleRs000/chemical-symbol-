@@ -55,6 +55,9 @@ button.ng{background:#ffc9c4;border-color:#d0453a}
 .detail{position:sticky;top:0;z-index:2;text-align:center;border-radius:14px;padding:8px;margin-bottom:8px;background:#fff;min-height:120px}
 .detail b{font-size:2.4rem}
 .detail.m{background:#dcecff}.detail.n{background:#ffe9b8}.detail.h{background:#d9f3d0}.detail.u{background:#e8e6ee}
+.about{max-width:600px;margin:0 auto;text-align:center}
+.about section{background:#fff;border:2px solid #b9cfe2;border-radius:14px;padding:12px;margin-bottom:10px;text-align:left}
+.about h2{font-size:1.2rem;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -344,7 +347,21 @@ function view(){
  wrap.append(grid);main.append(bar,info,wrap,leg);
 }
 
-const PAGES=[["📖 図鑑カード",zukan],["🗂 周期表",view],["❓ 4択クイズ",quiz],["🃏 神経衰弱",memory],["⏱ タイムアタック",attack],["🧩 周期表うめ",table]];
+/* 元素って何？ */
+function about(){
+ const box=el("div","about");
+ const add=(title,lines)=>{const d=el("section");d.append(el("h2",null,title));lines.forEach(t=>d.append(el("p",null,t)));box.append(d)};
+ add("💭 元素って何？",["身の回りの物をつくっている「材料の種類」のことです。","つくえも、空気も、みんなの体も、元素からできています。"]);
+ add("🧱 ブロックにたとえると",["少ない種類のブロックでも、組み合わせるといろいろな形ができます。","元素も、組み合わせによってさまざまな物になります。"]);
+ add("🔎 たとえば",["💧 水 ＝ 水素（H）と酸素（O）","🧂 食塩 ＝ ナトリウム（Na）と塩素（Cl）","💨 二酸化炭素 ＝ 炭素（C）と酸素（O）"]);
+ add("⚛️ 原子とのちがい",["原子は、物をつくっている、とても小さな「つぶ」です。","元素は、そのつぶの「種類」の名前です。","水のつぶ1つには、水素の原子が2こ、酸素の原子が1こ。元素は水素と酸素の2種類です。"]);
+ add("🔢 番号と記号",["番号（原子番号）は、原子の中にある「陽子」の数です。","記号はアルファベット1文字か2文字で、世界共通です。"]);
+ add("🌍 いくつあるの？",["今、名前がついている元素は118種類です。","自然の中にあるのは約90種類。ほかは主に人がつくり出したものです。"]);
+ box.append(btn("📖 図鑑カードを見る ▶",()=>show(1),"on"));
+ main.append(box);
+}
+
+const PAGES=[["💭 元素って何？",about],["📖 図鑑カード",zukan],["🗂 周期表",view],["❓ 4択クイズ",quiz],["🃏 神経衰弱",memory],["⏱ タイムアタック",attack],["🧩 周期表うめ",table]];
 let page=0;
 function show(p){
  page=p;token++;clearInterval(timer);timer=null;main.textContent="";
